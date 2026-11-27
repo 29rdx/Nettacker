@@ -91,7 +91,7 @@ class ArgParser(ArgumentParser):
             info = contents.get("info", {})
             all_module_severity_and_desc[module] = {
                 "severity": info.get("severity", 0),
-                "desc": info.get("description", ""),
+                "desc": info.get("description") or "",
             }
             if len(module_names) == limit:
                 module_names["..."] = {}

@@ -337,3 +337,27 @@ def test_create_report_with_graph_name(
                 }
             ],
         )
+
+
+def test_create_dd_specific_json_handles_none_description():
+    from nettacker.core.graph import create_dd_specific_json
+
+    logs = [
+        {
+            "module_name": "http_cors_scan",
+            "date": "2026-11-27 12:00:00.000000",
+            "port": 443,
+            "event": "CORS misconfiguration",
+            "json_event": "{}",
+            "target": "https://example.com",
+            "scan_id": "scan-1932",
+        }
+    ]
+    with patch.dict(
+        "nettacker.core.graph.all_module_severity_and_desc",
+        {"http_cors_scan": {"severity": 5, "desc": None}},
+    ):
+        payload = json.loads(create_dd_specific_json(logs))
+    assert len(payload["findings"]) == 1
+    assert payload["findings"][0]["description"] == ""
+    assert payload["findings"][0]["severity"] == "Medium"
