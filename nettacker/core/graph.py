@@ -230,9 +230,8 @@ def create_report(options, scan_id):
         log.info(_("no_events_for_report"))
         return True
     report_path_filename = options.report_path_filename
-    if (len(report_path_filename) >= 5 and report_path_filename[-5:] == ".html") or (
-        len(report_path_filename) >= 4 and report_path_filename[-4:] == ".htm"
-    ):
+    lower_report_name = report_path_filename.lower()
+    if lower_report_name.endswith((".html", ".htm")):
         if options.graph_name:
             html_graph = build_graph(options.graph_name, all_scan_logs)
         else:
@@ -279,21 +278,21 @@ def create_report(options, scan_id):
         with Path(report_path_filename).open("w", encoding="utf-8") as report_file:
             report_file.write(html_table_content + "\n")
 
-    elif len(report_path_filename) >= 5 and report_path_filename[-8:].lower() == ".dd.json":
+    elif lower_report_name.endswith(".dd.json"):
         with Path(report_path_filename).open("w", encoding="utf-8") as report_file:
             dd_content_json = create_dd_specific_json(all_scan_logs)
             report_file.write(dd_content_json + "\n")
 
-    elif len(report_path_filename) >= 5 and report_path_filename[-5:] == ".json":
+    elif lower_report_name.endswith(".json"):
         with Path(report_path_filename).open("w", encoding="utf-8") as report_file:
             report_file.write(str(json.dumps(all_scan_logs)) + "\n")
 
-    elif len(report_path_filename) >= 6 and report_path_filename[-6:].lower() == ".sarif":
+    elif lower_report_name.endswith(".sarif"):
         with Path(report_path_filename).open("w", encoding="utf-8") as report_file:
             sarif_content = create_sarif_report(all_scan_logs)
             report_file.write(sarif_content + "\n")
 
-    elif len(report_path_filename) >= 5 and report_path_filename[-4:] == ".csv":
+    elif lower_report_name.endswith(".csv"):
         keys = all_scan_logs[0].keys()
         with Path(report_path_filename).open("a") as csvfile:
             writer = csv.DictWriter(csvfile, fieldnames=keys)

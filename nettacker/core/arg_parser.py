@@ -741,10 +741,7 @@ class ArgParser(ArgumentParser):
         if options.graph_name:
             if options.graph_name not in self.graphs:
                 die_failure(_("graph_module_404").format(options.graph_name))
-            if not (
-                options.report_path_filename.endswith(".html")
-                or options.report_path_filename.endswith(".htm")
-            ):
+            if not options.report_path_filename.lower().endswith((".html", ".htm")):
                 log.warn(_("graph_output"))
                 options.graph_name = None
         # check modules extra args

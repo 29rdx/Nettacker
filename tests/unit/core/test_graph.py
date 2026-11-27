@@ -337,3 +337,30 @@ def test_create_report_with_graph_name(
                 }
             ],
         )
+
+
+@patch(
+    "nettacker.core.graph.get_logs_by_scan_id",
+    return_value=[
+        {"date": "now", "target": "x", "module_name": "mod", "port": 80, "json_event": "{}"}
+    ],
+)
+@patch("nettacker.core.graph.build_text_table", return_value="text table")
+@patch("nettacker.core.graph.Path.open", new_callable=mock_open)
+@patch("nettacker.core.graph.submit_report_to_db")
+def test_uppercase_json_and_csv_extensions_do_not_fallback_to_text(
+    mock_submit, mock_open_file, mock_build_text, mock_get_logs
+):
+    options = MagicMock()
+    options.report_path_filename = "REPORT.JSON"
+    assert create_report(options, "scan-id") is True
+    written = "".join(call.args[0] for call in mock_open_file().write.call_args_list)
+    assert json.loads(written)[0]["module_name"] == "mod"
+
+    with patch("csv.DictWriter") as mock_csv_writer:
+        writer_instance = MagicMock()
+        mock_csv_writer.return_value = writer_instance
+        options.report_path_filename = "REPORT.CSV"
+        assert create_report(options, "scan-id") is True
+        writer_instance.writeheader.assert_called_once()
+        writer_instance.writerow.assert_called_once()
